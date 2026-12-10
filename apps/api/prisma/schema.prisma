@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ConnectorType {
+  input
+  output
+}
+
+enum ConnectorTier {
+  free
+  paid
+}
+
+enum ConnectorStatus {
+  active
+  paused
+  circuit_open
+}
+
+model Connector {
+  id          String          @id @default(uuid())
+  name        String          @unique
+  type        ConnectorType
+  tier        ConnectorTier   @default(free)
+  status      ConnectorStatus @default(active)
+  quotaLimit  Int?
+  quotaUsed   Int             @default(0)
+  healthScore Int             @default(100)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
