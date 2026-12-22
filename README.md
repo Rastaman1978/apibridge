@@ -1,5 +1,7 @@
 ﻿# APIBridge
 
+[![CI](https://github.com/Rastaman1978/apibridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Rastaman1978/apibridge/actions/workflows/ci.yml)
+
 Puente de integración de APIs: consulta varias fuentes externas a la vez,
 contrasta sus datos y entrega **un solo valor confiable, firmado digitalmente**,
 junto con el detalle de cómo se calculó.
