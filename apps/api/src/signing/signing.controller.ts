@@ -1,5 +1,23 @@
-﻿import { Controller, Get } from '@nestjs/common';
-import { SigningService } from './signing.service';
+﻿import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+} from '@nestjs/common';
+import { SignedEnvelope, SigningService } from './signing.service';
+
+function isEnvelope(body: unknown): body is SignedEnvelope<unknown> {
+  if (typeof body !== 'object' || body === null) return false;
+  const b = body as Record<string, unknown>;
+  return (
+    'payload' in b &&
+    typeof b.signedAt === 'string' &&
+    b.algorithm === 'ed25519' &&
+    typeof b.signature === 'string'
+  );
+}
 
 @Controller('signing')
 export class SigningController {
@@ -12,5 +30,16 @@ export class SigningController {
       algorithm: 'ed25519',
       publicKeyPem: this.signing.getPublicKeyPem(),
     };
+  }
+
+  @Post('verify')
+  @HttpCode(200)
+  verify(@Body() body: unknown) {
+    if (!isEnvelope(body)) {
+      throw new BadRequestException(
+        'Formato inválido: se esperan payload, signedAt, algorithm y signature',
+      );
+    }
+    return { valid: this.signing.verify(body) };
   }
 }
