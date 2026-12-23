@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+﻿import { Injectable } from '@nestjs/common';
 import { BinanceConnector } from '../connectors/adapters/binance.connector';
 import { CoinbaseConnector } from '../connectors/adapters/coinbase.connector';
 import { CoinGeckoConnector } from '../connectors/adapters/coingecko.connector';
 import { IConnector } from '../connectors/domain/connector.interface';
+import { TtlCache } from '../cache/ttl-cache';
 import {
   aggregateMedian,
   AggregationResult,
@@ -19,6 +20,9 @@ export interface PriceReport extends AggregationResult {
 @Injectable()
 export class AggregationService {
   private readonly btcSources: IConnector[];
+  private readonly btcCache = new TtlCache<PriceReport>(
+    Number(process.env.BTC_CACHE_TTL_MS ?? 10_000),
+  );
 
   constructor(
     coingecko: CoinGeckoConnector,
@@ -28,7 +32,12 @@ export class AggregationService {
     this.btcSources = [coingecko, binance, coinbase];
   }
 
-  async btcUsd(): Promise<PriceReport> {
+  // Los fallos (por ejemplo, fuentes insuficientes) no se guardan en caché.
+  btcUsd(): Promise<PriceReport> {
+    return this.btcCache.getOrLoad(() => this.computeBtcUsd());
+  }
+
+  private async computeBtcUsd(): Promise<PriceReport> {
     const settled = await Promise.allSettled(
       this.btcSources.map((s) => s.fetch({})),
     );
