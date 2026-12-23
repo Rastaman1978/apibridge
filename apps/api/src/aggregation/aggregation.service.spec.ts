@@ -77,3 +77,23 @@ describe('AggregationService.btcUsd', () => {
     await expect(service.btcUsd()).rejects.toThrow(InsufficientSourcesError);
   });
 });
+describe('AggregationService caché', () => {
+  it('no vuelve a consultar las fuentes dentro del TTL', async () => {
+    const gecko = fakeConnector('coingecko', 100);
+    const binance = fakeConnector('binance', 101);
+    const coinbase = fakeConnector('coinbase', 102);
+    const service = new AggregationService(
+      gecko as unknown as CoinGeckoConnector,
+      binance as unknown as BinanceConnector,
+      coinbase as unknown as CoinbaseConnector,
+    );
+
+    const first = await service.btcUsd();
+    const second = await service.btcUsd();
+
+    expect(second).toBe(first);
+    expect(gecko.fetch).toHaveBeenCalledTimes(1);
+    expect(binance.fetch).toHaveBeenCalledTimes(1);
+    expect(coinbase.fetch).toHaveBeenCalledTimes(1);
+  });
+});
