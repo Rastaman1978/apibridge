@@ -4,6 +4,7 @@ import { CoinbaseConnector } from '../connectors/adapters/coinbase.connector';
 import { CoinGeckoConnector } from '../connectors/adapters/coingecko.connector';
 import { IConnector } from '../connectors/domain/connector.interface';
 import { TtlCache } from '../cache/ttl-cache';
+import { CircuitBreaker } from '../resilience/circuit-breaker';
 import {
   aggregateMedian,
   AggregationResult,
@@ -23,6 +24,8 @@ export class AggregationService {
   private readonly btcCache = new TtlCache<PriceReport>(
     Number(process.env.BTC_CACHE_TTL_MS ?? 10_000),
   );
+  // Un circuit breaker por fuente: si una falla, las demás siguen funcionando.
+  private readonly breakers = new Map<string, CircuitBreaker>();
 
   constructor(
     coingecko: CoinGeckoConnector,
@@ -30,6 +33,12 @@ export class AggregationService {
     coinbase: CoinbaseConnector,
   ) {
     this.btcSources = [coingecko, binance, coinbase];
+    for (const source of this.btcSources) {
+      this.breakers.set(
+        source.metadata.name,
+        new CircuitBreaker({ failureThreshold: 3, cooldownMs: 30_000 }),
+      );
+    }
   }
 
   // Los fallos (por ejemplo, fuentes insuficientes) no se guardan en caché.
@@ -39,7 +48,9 @@ export class AggregationService {
 
   private async computeBtcUsd(): Promise<PriceReport> {
     const settled = await Promise.allSettled(
-      this.btcSources.map((s) => s.fetch({})),
+      this.btcSources.map((s) =>
+        this.breakers.get(s.metadata.name)!.execute(() => s.fetch({})),
+      ),
     );
 
     const values: SourceValue[] = [];
