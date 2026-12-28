@@ -42,3 +42,21 @@ La entrega pasa siempre por `validateWebhookUrl` y `sendWebhook`:
   emisor: quien reciba el webhook debe verificar la firma Ed25519 del sobre.
 - **Límite 5:** la lista de rangos bloqueados hay que mantenerla. Si se asignan
   rangos reservados nuevos, habrá que añadirlos.
+
+## Verificación en vivo (25/12/2026)
+Se probó el código compilado contra `httpbin.org`, un servicio público de pruebas,
+sin transporte simulado:
+
+- Entrega por https a un receptor real: respuesta 200. Confirma que la conexión TLS
+  funciona con la IP fijada y que el certificado se valida contra el nombre.
+- Dos respuestas 302 reales: se informan como `delivered: false` y no se siguen.
+- `https://169.254.169.254`, `https://localhost` y `http://...`: rechazadas antes de
+  enviar nada.
+
+Esto cubre parcialmente el límite 2. **Sigue sin probarse:**
+
+- El caso de DNS rebinding real: se prueba que se conecta a la IP validada, pero con
+  un DNS simulado, no con un servidor DNS hostil.
+- Receptores con certificados inválidos o caducados.
+- Receptores que responden muy despacio o que cortan la conexión a mitad.
+- Un receptor propio que verifique la firma Ed25519 del sobre.
