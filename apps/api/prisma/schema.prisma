@@ -35,3 +35,22 @@ model Connector {
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 }
+model ApiClient {
+  id        String               @id @default(uuid())
+  name      String               @unique
+  keyHash   String               @unique
+  active    Boolean              @default(true)
+  createdAt DateTime             @default(now())
+  webhooks  WebhookDestination[]
+}
+
+model WebhookDestination {
+  id        String    @id @default(uuid())
+  url       String
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  clientId  String
+  client    ApiClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, url])
+}
