@@ -75,3 +75,5 @@ commits haya salido en verde.
 - Hecho: ApiClient y WebhookDestination, API keys con hash, guard, script create-client.
 - Endpoints /webhooks (registrar, listar, borrar) protegidos y probados. 88 tests.
 - Falta: enviar el resultado firmado a los destinos (con cola), limite de peticiones, revisar el CI en GitHub.
+
+- 02/01/2027: POST /webhooks/deliver envia el resultado firmado (un intento por destino). Probado con httpbin. Falta: cola con reintentos y limite de peticiones.

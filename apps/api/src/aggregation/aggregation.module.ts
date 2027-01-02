@@ -8,5 +8,6 @@ import { AggregationService } from './aggregation.service';
   imports: [ConnectorsModule, SigningModule],
   controllers: [AggregationController],
   providers: [AggregationService],
+  exports: [AggregationService],
 })
 export class AggregationModule {}

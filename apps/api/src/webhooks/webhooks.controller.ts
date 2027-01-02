@@ -11,12 +11,22 @@
 } from '@nestjs/common';
 import { ApiKeyGuard } from '../auth/api-key.guard';
 import type { AuthenticatedRequest } from '../auth/api-key.guard';
+import { DeliveryService } from './delivery.service';
 import { WebhooksService } from './webhooks.service';
 
 @Controller('webhooks')
 @UseGuards(ApiKeyGuard)
 export class WebhooksController {
-  constructor(private readonly webhooks: WebhooksService) {}
+  constructor(
+    private readonly webhooks: WebhooksService,
+    private readonly delivery: DeliveryService,
+  ) {}
+
+  @Post('deliver')
+  @HttpCode(200)
+  deliver(@Req() req: AuthenticatedRequest) {
+    return this.delivery.deliver(req.apiClient!.id);
+  }
 
   @Post()
   register(
@@ -37,3 +47,4 @@ export class WebhooksController {
     return this.webhooks.remove(req.apiClient!.id, id);
   }
 }
+
