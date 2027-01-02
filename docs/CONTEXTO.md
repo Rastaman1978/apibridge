@@ -70,3 +70,8 @@ commits haya salido en verde.
 4. Endpoints de webhooks, con límite de destinos.
 5. Cola en segundo plano con Redis y retención del historial.
 6. El resto está en "Problemas por resolver" del README.
+
+## Actualizacion 02/01/2027
+- Hecho: ApiClient y WebhookDestination, API keys con hash, guard, script create-client.
+- Endpoints /webhooks (registrar, listar, borrar) protegidos y probados. 88 tests.
+- Falta: enviar el resultado firmado a los destinos (con cola), limite de peticiones, revisar el CI en GitHub.
